@@ -7,12 +7,8 @@ import java.math.BigDecimal;
 public record Transaction(Integer step,
                           TransactionType type,
                           BigDecimal amount,
-                          String nameOrig,
-                          BigDecimal oldbalanceOrg,
-                          BigDecimal newbalanceOrig,
-                          String nameDest,
-                          BigDecimal oldbalanceDest,
-                          BigDecimal newbalanceDest,
+                          TransactionCustomer customerOrigin,
+                          TransactionCustomer customerRecipient,
                           boolean isFraud,
                           boolean isFlaggedFraud) {
 }
