@@ -2,9 +2,11 @@ package br.com.zenon;
 
 import br.com.zenon.model.Transaction;
 import br.com.zenon.model.TransactionCustomer;
+import br.com.zenon.service.TransactionInjestorService;
 import br.com.zenon.utils.FraudValidatorUtils;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static br.com.zenon.enums.TransactionType.CASH_OUT;
 import static br.com.zenon.enums.TransactionType.PAYMENT;
@@ -22,5 +24,9 @@ public class Main {
 
         System.out.println(t1);
         System.out.println(t2);
+
+        TransactionInjestorService transactionInjestorService = new TransactionInjestorService();
+        List<Transaction> transactions = transactionInjestorService.readFile("data/PS_20174392719_1491204439457_log.csv");
+        transactions.stream().limit(10).forEach(System.out::println);
     }
 }
