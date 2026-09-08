@@ -1,12 +1,15 @@
 package br.com.zenon;
 
+import br.com.zenon.enums.TransactionType;
 import br.com.zenon.model.Transaction;
 import br.com.zenon.model.TransactionCustomer;
+import br.com.zenon.service.FraudAnalyserService;
 import br.com.zenon.service.TransactionInjestorService;
 import br.com.zenon.utils.FraudValidatorUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import static br.com.zenon.enums.TransactionType.CASH_OUT;
 import static br.com.zenon.enums.TransactionType.PAYMENT;
@@ -28,5 +31,32 @@ public class Main {
         TransactionInjestorService transactionInjestorService = new TransactionInjestorService();
         List<Transaction> transactions = transactionInjestorService.readFile("data/PS_20174392719_1491204439457_log.csv");
         transactions.stream().limit(10).forEach(System.out::println);
+
+
+        System.out.println("---------------------------------------------------------------");
+        FraudAnalyserService fraudAnalyserService = new FraudAnalyserService(transactions);
+        long countFrauds = fraudAnalyserService.fraudsCounter();
+        System.out.println("Total de fraudes:" + countFrauds);
+
+        List<Transaction> highestFrauds = fraudAnalyserService.findHighestValueFrauds(3);
+        System.out.println("Top valores fraudes:" );
+
+        highestFrauds
+                .stream()
+                .map(Transaction::amount)
+                .forEach(System.out::println);
+
+        System.out.println("Top 5 clientes supeitos:" );
+
+        List<String> suspiciusClients = fraudAnalyserService.findTopSuspiciusClients(5);
+        suspiciusClients.forEach(System.out::println);
+
+        BigDecimal totalLostFrauds = fraudAnalyserService.calculateTotalLostFrauds();
+        System.out.println("Prejuizo total:" + totalLostFrauds);
+
+        Map<TransactionType, Long> transactionTypeLongMap = fraudAnalyserService.fraudCounterByType();
+        System.out.println("Fraudes por tipo:" + transactionTypeLongMap);
+
+
     }
 }
