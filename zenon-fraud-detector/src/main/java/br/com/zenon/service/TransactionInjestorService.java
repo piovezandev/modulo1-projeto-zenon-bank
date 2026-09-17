@@ -12,7 +12,7 @@ import java.util.List;
 public class TransactionInjestorService {
 
 
-    public static final int FRAUD_LIMIT = 50_000;
+    public static final int FRAUD_LIMIT = 100_000;
 
     public List<Transaction> readFile(String fileName) {
         Path path = Path.of(fileName);

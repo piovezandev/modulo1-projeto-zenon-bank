@@ -3,6 +3,9 @@ package br.com.zenon;
 import br.com.zenon.enums.TransactionType;
 import br.com.zenon.model.Transaction;
 import br.com.zenon.model.TransactionCustomer;
+import br.com.zenon.repository.TransactionListRepository;
+import br.com.zenon.repository.TransactionMapRepository;
+import br.com.zenon.repository.TransactionRepository;
 import br.com.zenon.service.FraudAnalyserService;
 import br.com.zenon.service.TransactionInjestorService;
 import br.com.zenon.utils.FraudValidatorUtils;
@@ -57,6 +60,33 @@ public class Main {
         Map<TransactionType, Long> transactionTypeLongMap = fraudAnalyserService.fraudCounterByType();
         System.out.println("Fraudes por tipo:" + transactionTypeLongMap);
 
+        System.out.println("---------------------------------------------------------------");
+
+        TransactionRepository transactionRepository;
+
+        transactionRepository = new TransactionListRepository(transactions);
+
+        String notFoundOriginName = "C12345";
+        transactionRepository.findByOriginName(notFoundOriginName)
+                .ifPresentOrElse(System.out::println, () -> System.out.println("Transacao nao encontrada para " + notFoundOriginName));
+
+        String existingOriginName = "C1868032458";
+
+        long startTimeList = System.nanoTime();
+
+        transactionRepository.findByOriginName(existingOriginName)
+                .ifPresentOrElse(System.out::println, () -> System.out.println("Transacao nao encontrada para " + existingOriginName));
+
+        long endTimeList = System.nanoTime();
+        System.out.println("Tempo de busca - list (ms):"  + (endTimeList - startTimeList) / 1_000_000.0);
+
+
+        transactionRepository = new TransactionMapRepository(transactions);
+        startTimeList = System.nanoTime();
+        transactionRepository.findByOriginName(existingOriginName)
+                .ifPresentOrElse(System.out::println, () -> System.out.println("Transacao nao encontrada para " + existingOriginName));
+        endTimeList = System.nanoTime();
+        System.out.println("Tempo de busca - list (ms):"  + (endTimeList - startTimeList) / 1_000_000.0);
 
     }
 }
